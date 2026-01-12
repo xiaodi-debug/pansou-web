@@ -3,7 +3,14 @@
     "private": false,
     "version": "1.0.0",
     "description": "A modern web-based tool for searching cloud storage resources and monitoring API status",
-    "keywords": ["pansou", "cloud-storage", "search", "react", "typescript", "vite"],
+    "keywords": [
+        "pansou",
+        "cloud-storage",
+        "search",
+        "react",
+        "typescript",
+        "vite"
+    ],
     "author": "Your Name",
     "license": "MIT",
     "type": "module",
@@ -28,11 +35,16 @@
         "npm": ">=8.0.0"
     },
     "dependencies": {
+        "@radix-ui/react-tooltip": "^1.2.8",
         "axios": "^1.10.0",
         "lucide-react": "^0.525.0",
         "react": "^19.1.0",
         "react-dom": "^19.1.0",
-        "react-router-dom": "^7.6.3"
+        "react-router-dom": "^7.6.3",
+        "react-select": "^5.10.2",
+        "sonner": "^2.0.7",
+        "tailwind-scrollbar-hide": "^4.0.0",
+        "tailwindcss-hero-patterns": "^0.1.2"
     },
     "devDependencies": {
         "@eslint/js": "^9.30.1",

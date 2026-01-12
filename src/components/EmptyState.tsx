@@ -11,7 +11,7 @@ export const EmptyState = ({
   title = '暂无数据',
   description = '请尝试其他搜索条件',
   icon,
-  className = 'py-12'
+  className = 'py-6'
 }: EmptyStateProps) => {
   const { isDarkMode } = useTheme();
 

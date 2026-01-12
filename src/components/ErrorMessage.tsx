@@ -23,7 +23,7 @@ export const ErrorMessage = ({ message }: ErrorMessageProps) => {
         </div>
         
         <div className="flex-1">
-          <h3 className={`text-lg font-semibold mb-2 ${
+          <h3 className={`text-lg font-medium mb-2 ${
             isDarkMode ? 'text-red-300' : 'text-red-800'
           }`}>
             搜索失败

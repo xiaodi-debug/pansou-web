@@ -12,6 +12,15 @@
     --border-color: #e5e7eb;
     --card-bg: #ffffff;
     --glass-bg: rgba(255, 255, 255, 0.8);
+    --shadow-color: rgba(0, 0, 0, 0.08);
+    --hover-bg: rgba(15, 23, 42, 0.06);
+    --accent-color: #3b82f6;
+    --accent-hover: #2563eb;
+    --selected-bg: rgba(15, 23, 42, 0.08);
+    --selected-text: #111827;
+    --success-color: #16a34a;
+    --warning-color: #f59e0b;
+    --error-color: #ef4444;
 }
 
 .dark {
@@ -342,7 +351,6 @@ body {
 
 .dark button:hover {
     background-color: var(--hover-bg);
-    transform: scale(1.02);
 }
 
 
@@ -408,4 +416,9 @@ body {
 
 .dark ::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.3);
+}
+
+[data-sonner-toaster][data-position="top-right"] {
+    top: 50% !important;
+    transform: translateY(-50%) !important;
 }

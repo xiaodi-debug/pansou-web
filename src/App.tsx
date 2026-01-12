@@ -6,85 +6,166 @@ import { ErrorMessage } from './components/ErrorMessage';
 import { LoadingState } from './components/LoadingState';
 import { EmptyState } from './components/EmptyState';
 import { StatusPage } from './pages/StatusPage';
+import { ConfigPage } from './pages/ConfigPage';
 import { useState, useMemo } from 'react';
+import { Toaster } from 'sonner';
+import Select from 'react-select';
+import type { GroupBase, SingleValue, StylesConfig } from 'react-select';
+import { Moon, Sun, Sparkles } from 'lucide-react';
 import { searchPanSouGet } from './services/pansouApi';
 import { handleApiError, getErrorMessage } from './utils/errorHandler';
 import type { SearchResult } from './types/api';
 
+type PageSizeOption = {
+  value: number;
+  label: string;
+};
+
 const Navigation = () => {
-  const { isDarkMode, toggleTheme } = useTheme();
+  const { isDarkMode } = useTheme();
   const location = useLocation();
   const isStatusPage = location.pathname === '/status';
+  const isConfigPage = location.pathname === '/config';
 
   return (
     <nav className={`border-b sticky top-0 z-50 ${
-      isDarkMode ? 'border-gray-700 bg-gray-900/80' : 'border-gray-200 bg-white/80'
+      isDarkMode ? 'border-border-color bg-bg-primary/80' : 'border-gray-200 bg-white/80'
     } backdrop-blur-lg`}>
-      <div className="max-w-6xl mx-auto px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
+          <div className="flex items-center justify-between sm:justify-start gap-4">
             <Link to="/" className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${
-                isDarkMode ? 'bg-gray-700' : 'bg-blue-500'
-              }`}>
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+              <div className="w-10 h-10 rounded-2xl p-[1px] bg-gradient-to-br from-fuchsia-500 via-sky-500 to-emerald-400 shadow-sm shadow-black/20">
+                <div className={`relative w-full h-full rounded-2xl overflow-hidden flex items-center justify-center border ${
+                  isDarkMode
+                    ? 'bg-surface-2/80 border-border-color'
+                    : 'bg-white border-gray-200'
+                }`}>
+                  <div className={`absolute inset-0 ${
+                    isDarkMode
+                      ? 'heropattern-topography-gray-800 opacity-60'
+                      : 'heropattern-topography-gray-200 opacity-70'
+                  }`} />
+                  <div className={`absolute inset-0 ${
+                    isDarkMode
+                      ? 'bg-gradient-to-br from-white/10 via-transparent to-transparent'
+                      : 'bg-gradient-to-br from-white/60 via-transparent to-transparent'
+                  }`} />
+                  <span className={`relative ${isDarkMode ? 'text-white/90' : 'text-gray-900'}`}>
+                    <Sparkles size={18} />
+                  </span>
+                </div>
               </div>
               <div>
-                <h1 className="text-2xl font-bold">PanSou 工具</h1>
-                <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                  网盘资源搜索与API监控
+                <h1 className="text-xl sm:text-2xl font-medium leading-tight">PanSou</h1>
+                <p className={`hidden sm:block text-[13px] leading-tight ${isDarkMode ? 'text-text-secondary' : 'text-gray-500'}`}>
+                  网盘资源搜索 · API 状态监控
                 </p>
               </div>
             </Link>
-            
-            <div className="flex items-center gap-1">
+          </div>
+
+          <div className="flex items-center justify-start">
+            <div className="flex items-center gap-6">
               <Link
                 to="/"
-                className={`px-4 py-2 rounded-xl font-medium transition-all duration-200 ${
-                  !isStatusPage
-                    ? isDarkMode ? 'bg-accent-color text-white shadow-lg' : 'bg-blue-500 text-white'
-                    : isDarkMode ? 'text-white hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-100'
+                className={`relative py-2 text-sm font-medium transition-colors ${
+                  !isStatusPage && !isConfigPage
+                    ? isDarkMode
+                      ? 'text-text-primary'
+                      : 'text-gray-900'
+                    : isDarkMode
+                      ? 'text-text-secondary hover:text-text-primary'
+                      : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
                 搜索
+                {!isStatusPage && !isConfigPage && (
+                  <span
+                    className={`absolute left-0 -bottom-1 h-0.5 w-full rounded-full ${
+                      isDarkMode ? 'bg-accent-color' : 'bg-blue-500'
+                    }`}
+                  />
+                )}
               </Link>
+
               <Link
                 to="/status"
-                className={`px-4 py-2 rounded-xl font-medium transition-all duration-200 ${
+                className={`relative py-2 text-sm font-medium transition-colors ${
                   isStatusPage
-                    ? isDarkMode ? 'bg-accent-color text-white shadow-lg' : 'bg-blue-500 text-white'
-                    : isDarkMode ? 'text-white hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-100'
+                    ? isDarkMode
+                      ? 'text-text-primary'
+                      : 'text-gray-900'
+                    : isDarkMode
+                      ? 'text-text-secondary hover:text-text-primary'
+                      : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
                 状态监控
+                {isStatusPage && (
+                  <span
+                    className={`absolute left-0 -bottom-1 h-0.5 w-full rounded-full ${
+                      isDarkMode ? 'bg-accent-color' : 'bg-blue-500'
+                    }`}
+                  />
+                )}
+              </Link>
+
+              <Link
+                to="/config"
+                className={`relative py-2 text-sm font-medium transition-colors ${
+                  isConfigPage
+                    ? isDarkMode
+                      ? 'text-text-primary'
+                      : 'text-gray-900'
+                    : isDarkMode
+                      ? 'text-text-secondary hover:text-text-primary'
+                      : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                配置
+                {isConfigPage && (
+                  <span
+                    className={`absolute left-0 -bottom-1 h-0.5 w-full rounded-full ${
+                      isDarkMode ? 'bg-accent-color' : 'bg-blue-500'
+                    }`}
+                  />
+                )}
               </Link>
             </div>
           </div>
-          
-          <button
-            onClick={toggleTheme}
-            className={`p-2 rounded-xl transition-all duration-200 ${
-              isDarkMode 
-                ? 'bg-gray-800 hover:bg-gray-700 text-yellow-400' 
-                : 'bg-white hover:bg-gray-50 text-gray-700 shadow-lg'
-            }`}
-            title={isDarkMode ? '切换到亮色模式' : '切换到暗色模式'}
-          >
-            {isDarkMode ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-            ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
-            )}
-          </button>
         </div>
       </div>
     </nav>
+  );
+};
+
+const FloatingThemeToggle = () => {
+  const { isDarkMode, toggleTheme } = useTheme();
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleTheme();
+    }
+  };
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={toggleTheme}
+      onKeyDown={handleKeyDown}
+      className={`fixed right-5 bottom-5 z-50 h-12 w-12 rounded-full border backdrop-blur-md transition-all duration-200 shadow-lg flex items-center justify-center ${
+        isDarkMode
+          ? 'border-border-color bg-surface-2/80 text-yellow-400 hover:bg-surface-3'
+          : 'border-gray-200 bg-white/90 text-gray-700 hover:bg-gray-50'
+      }`}
+      title={isDarkMode ? '切换到亮色模式' : '切换到暗色模式'}
+      aria-label={isDarkMode ? '切换到亮色模式' : '切换到暗色模式'}
+    >
+      {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+    </div>
   );
 };
 
@@ -194,30 +275,125 @@ const SearchPage = () => {
   };
 
   // 分页大小选择器
-  const PageSizeSelector = () => (
-    <div className="flex items-center gap-2">
-      <span className={`text-sm ${isDarkMode ? 'text-text-secondary' : 'text-gray-600'}`}>
-        每页显示：
-      </span>
-      <select
-        value={pageSize}
-        onChange={(e) => {
-          setPageSize(Number(e.target.value));
-          setCurrentPage(1);
-        }}
-        className={`px-2 py-1 rounded border text-sm ${
-          isDarkMode 
-            ? 'bg-surface-2 border-border-color text-text-primary' 
-            : 'bg-white border-gray-300 text-gray-900'
-        }`}
-      >
-        <option value={10}>10条</option>
-        <option value={20}>20条</option>
-        <option value={50}>50条</option>
-        <option value={100}>100条</option>
-      </select>
-    </div>
-  );
+  const PageSizeSelector = () => {
+    const options: PageSizeOption[] = [
+      { value: 10, label: '10条' },
+      { value: 20, label: '20条' },
+      { value: 50, label: '50条' },
+      { value: 100, label: '100条' },
+    ];
+
+    const selected = options.find(o => o.value === pageSize) || options[1];
+
+    const styles: StylesConfig<PageSizeOption, false, GroupBase<PageSizeOption>> = {
+      control: (base, state) => ({
+        ...base,
+        minHeight: 36,
+        borderRadius: 14,
+        borderColor: isDarkMode ? '#38383a' : state.isFocused ? '#cbd5e1' : '#e5e7eb',
+        backgroundColor: isDarkMode ? 'rgba(44,44,46,0.8)' : '#ffffff',
+        boxShadow: state.isFocused
+          ? isDarkMode
+            ? '0 0 0 3px rgba(10,132,255,0.25)'
+            : '0 0 0 3px rgba(59,130,246,0.10)'
+          : '0 1px 2px rgba(0,0,0,0.05)',
+        ':hover': {
+          borderColor: isDarkMode ? '#4a4a4c' : '#d1d5db',
+        },
+      }),
+      valueContainer: (base) => ({
+        ...base,
+        paddingLeft: 10,
+        paddingRight: 6,
+      }),
+      indicatorsContainer: (base) => ({
+        ...base,
+        paddingRight: 6,
+      }),
+      dropdownIndicator: (base) => ({
+        ...base,
+        color: isDarkMode ? '#9ca3af' : '#9ca3af',
+        ':hover': { color: isDarkMode ? '#d1d5db' : '#6b7280' },
+      }),
+      indicatorSeparator: () => ({ display: 'none' }),
+      menu: (base) => ({
+        ...base,
+        borderRadius: 14,
+        overflow: 'hidden',
+        backgroundColor: isDarkMode ? 'rgba(28,28,30,0.98)' : '#ffffff',
+        boxShadow: isDarkMode
+          ? '0 12px 40px rgba(0,0,0,0.45)'
+          : '0 12px 40px rgba(15,23,42,0.12)',
+      }),
+      menuList: (base) => ({
+        ...base,
+        paddingTop: 6,
+        paddingBottom: 6,
+      }),
+      option: (base, state) => ({
+        ...base,
+        padding: '8px 10px',
+        fontSize: 13,
+        color: isDarkMode ? '#ebebf5' : '#111827',
+        backgroundColor: state.isSelected
+          ? isDarkMode
+            ? 'rgba(10,132,255,0.25)'
+            : 'rgba(59,130,246,0.10)'
+          : state.isFocused
+            ? isDarkMode
+              ? 'rgba(255,255,255,0.06)'
+              : 'rgba(15,23,42,0.04)'
+            : 'transparent',
+        ':active': {
+          backgroundColor: state.isSelected
+            ? isDarkMode
+              ? 'rgba(10,132,255,0.30)'
+              : 'rgba(59,130,246,0.14)'
+            : isDarkMode
+              ? 'rgba(255,255,255,0.08)'
+              : 'rgba(15,23,42,0.06)',
+        },
+      }),
+      singleValue: (base) => ({
+        ...base,
+        color: isDarkMode ? '#ebebf5' : '#111827',
+        fontSize: 13,
+      }),
+      placeholder: (base) => ({
+        ...base,
+        color: isDarkMode ? '#9ca3af' : '#9ca3af',
+        fontSize: 13,
+      }),
+      input: (base) => ({
+        ...base,
+        color: isDarkMode ? '#ebebf5' : '#111827',
+      }),
+    };
+
+    return (
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+        <span className={`text-sm ${isDarkMode ? 'text-text-secondary' : 'text-gray-600'}`}>
+          每页显示：
+        </span>
+        <div className="w-full sm:w-[120px]">
+          <Select
+            instanceId="pansou-page-size"
+            isSearchable={false}
+            menuPlacement="top"
+            menuPosition="fixed"
+            options={options}
+            value={selected}
+            onChange={(opt: SingleValue<PageSizeOption>) => {
+              if (!opt) return;
+              setPageSize(opt.value);
+              setCurrentPage(1);
+            }}
+            styles={styles}
+          />
+        </div>
+      </div>
+    );
+  };
 
   // 分页控件
   const Pagination = () => {
@@ -259,61 +435,67 @@ const SearchPage = () => {
     };
 
     return (
-      <div className="flex items-center justify-between mt-6">
-        <PageSizeSelector />
-        
-        <div className="flex items-center gap-2">
-          <button
-            className={`px-3 py-1 rounded border text-sm transition-all duration-200 ${
-              currentPage === 1
-                ? 'opacity-50 cursor-not-allowed'
-                : isDarkMode 
-                  ? 'border-border-color text-text-secondary hover:bg-surface-2' 
-                  : 'border-gray-300 text-gray-600 hover:bg-gray-50'
-            }`}
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-          >
-            上一页
-          </button>
-          
-          {getPageNumbers().map((page, index) => (
+      <div className="mt-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <PageSizeSelector />
+
+          <div className="flex items-center gap-2">
             <button
-              key={index}
-              className={`px-3 py-1 rounded border text-sm transition-all duration-200 ${
-                page === '...'
-                  ? isDarkMode ? 'text-gray-400' : 'text-gray-500'
-                  : page === currentPage
-                    ? isDarkMode 
-                      ? 'bg-accent-color text-white border-accent-color shadow-lg'
-                      : 'bg-blue-500 text-white border-blue-500'
-                    : isDarkMode 
-                      ? 'border-border-color text-text-secondary hover:bg-surface-2' 
-                      : 'border-gray-300 text-gray-600 hover:bg-gray-50'
+              className={`px-3 py-1.5 rounded-xl border text-sm transition-all duration-200 ${
+                currentPage === 1
+                  ? 'opacity-50 cursor-not-allowed'
+                  : isDarkMode 
+                    ? 'border-border-color text-text-secondary hover:bg-surface-2' 
+                    : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 shadow-sm shadow-black/5'
               }`}
-              disabled={page === '...'}
-              onClick={() => typeof page === 'number' && setCurrentPage(page)}
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
             >
-              {page}
+              上一页
             </button>
-          ))}
-          
-          <button
-            className={`px-3 py-1 rounded border text-sm transition-all duration-200 ${
-              currentPage === totalPages
-                ? 'opacity-50 cursor-not-allowed'
-                : isDarkMode 
-                  ? 'border-border-color text-text-secondary hover:bg-surface-2' 
-                  : 'border-gray-300 text-gray-600 hover:bg-gray-50'
-            }`}
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-          >
-            下一页
-          </button>
+
+            <div className="flex-1 min-w-0 overflow-x-auto scrollbar-hide">
+              <div className="flex items-center justify-center gap-2 px-1">
+                {getPageNumbers().map((page, index) => (
+                  <button
+                    key={index}
+                    className={`px-3 py-1.5 rounded-xl border text-sm transition-all duration-200 whitespace-nowrap ${
+                      page === '...'
+                        ? isDarkMode ? 'text-gray-400' : 'text-gray-500'
+                        : page === currentPage
+                          ? isDarkMode 
+                            ? 'bg-accent-color text-white border-accent-color shadow-lg'
+                            : 'bg-blue-500 text-white border-blue-500 shadow-sm shadow-blue-500/25'
+                          : isDarkMode 
+                            ? 'border-border-color text-text-secondary hover:bg-surface-2' 
+                            : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 shadow-sm shadow-black/5'
+                    }`}
+                    disabled={page === '...'}
+                    onClick={() => typeof page === 'number' && setCurrentPage(page)}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              className={`px-3 py-1.5 rounded-xl border text-sm transition-all duration-200 ${
+                currentPage === totalPages
+                  ? 'opacity-50 cursor-not-allowed'
+                  : isDarkMode 
+                    ? 'border-border-color text-text-secondary hover:bg-surface-2' 
+                    : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 shadow-sm shadow-black/5'
+              }`}
+              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+            >
+              下一页
+            </button>
+          </div>
         </div>
-        
-        <div className={`text-sm ${isDarkMode ? 'text-text-secondary' : 'text-gray-600'}`}>
+
+        <div className={`text-sm text-center sm:text-right ${isDarkMode ? 'text-text-secondary' : 'text-gray-600'}`}>
           第 {currentPage} 页，共 {totalPages} 页
         </div>
       </div>
@@ -321,55 +503,69 @@ const SearchPage = () => {
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${
-      isDarkMode ? 'bg-bg-primary text-white' : 'bg-gray-50 text-gray-900'
-    }`}>
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <div className="space-y-8">
-          <SearchBox onSearch={handleSearch} />
+    <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+      <div className="space-y-6">
+        <SearchBox onSearch={handleSearch} />
           
-          {error && <ErrorMessage message={error} />}
+        {error && <ErrorMessage message={error} />}
           
-          {isLoading && (
-            <LoadingState message="搜索中..." />
-          )}
+        {isLoading && (
+          <LoadingState message="搜索中..." />
+        )}
           
-          {!isLoading && pagedResults.length > 0 && (
-            <>
-              <SearchResults 
-                results={pagedResults} 
-                totalResults={searchResults.length} 
-                allResults={searchResults}
-                selectedType={selectedType}
-                onTypeSelect={handleTypeSelect}
-                otherTypes={otherTypes}
-                showOtherTypes={showOtherTypes}
-              />
-              <Pagination />
-            </>
-          )}
-          
-          {!isLoading && !error && searchResults.length === 0 && (
-            <EmptyState 
-              title="输入关键词开始搜索"
-              description="支持搜索阿里云盘、百度网盘、夸克网盘等资源"
+        {!isLoading && pagedResults.length > 0 && (
+          <>
+            <SearchResults 
+              results={pagedResults} 
+              totalResults={searchResults.length} 
+              allResults={searchResults}
+              selectedType={selectedType}
+              onTypeSelect={handleTypeSelect}
+              otherTypes={otherTypes}
+              showOtherTypes={showOtherTypes}
             />
-          )}
-        </div>
-      </main>
-    </div>
+            <Pagination />
+          </>
+        )}
+          
+        {!isLoading && !error && searchResults.length === 0 && (
+          <EmptyState 
+            title="输入关键词开始搜索"
+            description="支持搜索阿里云盘、百度网盘、夸克网盘等资源"
+          />
+        )}
+      </div>
+    </main>
   );
 };
 
 const AppContent = () => {
+  const { isDarkMode } = useTheme();
+
   return (
-    <Router>
-      <Navigation />
-      <Routes>
-        <Route path="/" element={<SearchPage />} />
-        <Route path="/status" element={<StatusPage />} />
-      </Routes>
-    </Router>
+    <>
+      <Toaster
+        theme={isDarkMode ? 'dark' : 'light'}
+        position="top-right"
+        richColors
+        closeButton
+      />
+      <div className={`min-h-screen transition-colors duration-300 ${
+        isDarkMode
+          ? 'bg-gradient-to-b from-slate-950 to-slate-900 heropattern-topography-gray-900 text-text-primary'
+          : 'bg-gradient-to-b from-gray-50 to-white heropattern-topography-gray-100 text-gray-900'
+      }`}>
+        <Router>
+          <Navigation />
+          <Routes>
+            <Route path="/" element={<SearchPage />} />
+            <Route path="/status" element={<StatusPage />} />
+            <Route path="/config" element={<ConfigPage />} />
+          </Routes>
+        </Router>
+      </div>
+      <FloatingThemeToggle />
+    </>
   );
 };
 

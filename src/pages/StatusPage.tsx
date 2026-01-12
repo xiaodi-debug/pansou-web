@@ -67,10 +67,10 @@ export const StatusPage = () => {
 
   if (isLoading || !statusData) {
     return (
-      <div className={`min-h-screen flex items-center justify-center ${
+      <div className={`py-12 flex items-center justify-center ${
         isDarkMode 
-          ? 'bg-bg-primary text-white' 
-          : 'bg-gray-50 text-gray-900'
+          ? 'bg-bg-primary text-text-primary' 
+          : 'bg-gradient-to-b from-gray-50 to-white heropattern-topography-gray-100 text-gray-900'
       }`}>
         <div className="text-center">
           <div className={`w-8 h-8 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-4 ${
@@ -86,18 +86,17 @@ export const StatusPage = () => {
   const barColor = getBarColor(uptime);
   const barBg = isDarkMode ? 'bg-surface-2' : 'bg-gray-200';
   const statusText = currentStatus.isHealthy ? '在线' : '离线';
-  const statusColor = currentStatus.isHealthy ? 'text-emerald-400' : 'text-red-400';
 
   return (
-    <div className={`min-h-screen ${
+    <div className={`${
       isDarkMode 
-        ? 'bg-bg-primary text-white' 
-        : 'bg-gray-50 text-gray-900'
+        ? 'bg-gradient-to-b from-slate-950 to-slate-900 heropattern-topography-gray-900 text-text-primary' 
+        : 'bg-gradient-to-b from-gray-50 to-white heropattern-topography-gray-100 text-gray-900'
     }`}> 
-      <div className="flex flex-col items-center justify-center min-h-screen px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
         {/* 顶部标题与描述 */}
         <div className="mb-8 text-center">
-          <h1 className={`text-3xl md:text-4xl font-bold mb-2 ${
+          <h1 className={`text-3xl md:text-4xl font-medium mb-2 ${
           isDarkMode 
             ? 'text-white' 
             : 'text-gray-900'
@@ -112,32 +111,42 @@ export const StatusPage = () => {
         </div>
 
         {/* 主卡片 */}
-        <div className={`w-full max-w-xl rounded-3xl p-8 glass-effect ${
-          isDarkMode 
-            ? 'shadow-2xl' 
-            : 'shadow-xl'
+        <div className={`w-full max-w-3xl mx-auto rounded-3xl p-6 sm:p-8 border ${
+          isDarkMode
+            ? 'bg-surface-2/80 border-border-color shadow-2xl'
+            : 'bg-white border-gray-200 shadow-sm shadow-black/5'
         }`}> 
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
             <div>
-              <div className={`text-lg font-semibold mb-1 ${
+              <div className={`text-lg font-medium mb-1 ${
                 isDarkMode ? 'text-text-primary' : 'text-gray-900'
               }`}>
                 PanSou API
               </div>
-              <div className={`text-2xl font-bold ${statusColor}`}>{statusText}</div>
+              <div className="mt-1">
+                <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm ${
+                  currentStatus.isHealthy
+                    ? isDarkMode
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/20'
+                      : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                    : isDarkMode
+                      ? 'bg-red-500/15 text-red-300 border border-red-500/20'
+                      : 'bg-red-50 text-red-700 border border-red-100'
+                }`}>{statusText}</span>
+              </div>
             </div>
             <div className="flex flex-col items-end gap-2">
               <button
                 onClick={handleRefresh}
                 disabled={isRefreshing}
-                className={`px-4 py-2 rounded-xl font-medium transition-all duration-200 ${
+                className={`px-4 py-2 rounded-2xl font-medium transition-all duration-200 border ${
                   isRefreshing
                     ? isDarkMode 
-                      ? 'bg-surface-2 text-text-secondary cursor-not-allowed' 
-                      : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                      ? 'bg-surface-2 text-text-secondary cursor-not-allowed border-border-color' 
+                      : 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200'
                     : isDarkMode 
-                      ? 'bg-accent-color hover:bg-accent-hover text-white shadow-lg' 
-                      : 'bg-blue-500 hover:bg-blue-600 text-white'
+                      ? 'bg-accent-color hover:bg-accent-hover text-white border-transparent' 
+                      : 'bg-gray-900 hover:bg-gray-800 text-white border-transparent shadow-sm shadow-black/10'
                 }`}
               >
                 {isRefreshing ? (
@@ -160,38 +169,38 @@ export const StatusPage = () => {
           {/* 进度条与百分比 */}
           <div className="mb-4">
             <div className="flex items-center justify-between mb-2">
-              <span className={`text-sm font-medium ${
-                isDarkMode ? 'text-text-secondary' : 'text-gray-700'
+              <span className={`text-sm ${
+                isDarkMode ? 'text-text-secondary' : 'text-gray-600'
               }`}>
                 可用率
               </span>
-              <span className={`text-sm font-bold ${
+              <span className={`text-sm font-medium ${
                 isDarkMode ? 'text-text-primary' : 'text-gray-900'
               }`}>
                 {uptime.toFixed(2)}%
               </span>
             </div>
-            <div className={`w-full h-3 rounded-full ${barBg} overflow-hidden`}>
+            <div className={`w-full h-2.5 rounded-full ${barBg} overflow-hidden`}>
               <div
-                className={`h-3 rounded-full transition-all duration-500 ${barColor}`}
+                className={`h-2.5 rounded-full transition-all duration-500 ${barColor}`}
                 style={{ width: `${uptime}%` }}
               ></div>
             </div>
           </div>
 
           {/* 响应时间与错误 */}
-          <div className="flex items-center justify-between mt-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-6">
             <div className={`text-sm ${
               isDarkMode ? 'text-text-secondary' : 'text-gray-600'
             }`}>
-              响应时间：<span className={`font-semibold ${
+              响应时间：<span className={`${
                 isDarkMode ? 'text-text-primary' : 'text-gray-900'
               }`}>
                 {currentStatus.responseTime} ms
               </span>
             </div>
             {currentStatus.error && (
-              <div className="text-sm text-red-400 font-medium">{currentStatus.error}</div>
+              <div className={`text-sm ${isDarkMode ? 'text-red-300' : 'text-red-600'}`}>{currentStatus.error}</div>
             )}
           </div>
 

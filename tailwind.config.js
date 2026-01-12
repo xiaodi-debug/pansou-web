@@ -1,4 +1,7 @@
 /** @type {import('tailwindcss').Config} */
+import heroPatterns from 'tailwindcss-hero-patterns';
+import scrollbarHide from 'tailwind-scrollbar-hide';
+
 export default {
     content: [
         "./index.html",
@@ -7,6 +10,27 @@ export default {
     theme: {
         extend: {
             colors: {
+                'bg-primary': 'var(--bg-primary)',
+                'bg-secondary': 'var(--bg-secondary)',
+                'text-primary': 'var(--text-primary)',
+                'text-secondary': 'var(--text-secondary)',
+                'border-color': 'var(--border-color)',
+                'card-bg': 'var(--card-bg)',
+                'glass-bg': 'var(--glass-bg)',
+                'bg-bg-primary': 'var(--bg-primary)',
+                'bg-bg-secondary': 'var(--bg-secondary)',
+                'text-text-primary': 'var(--text-primary)',
+                'text-text-secondary': 'var(--text-secondary)',
+                'border-border-color': 'var(--border-color)',
+                'surface-2': 'var(--bg-secondary)',
+                'surface-3': 'var(--selected-bg)',
+                'accent-color': 'var(--accent-color)',
+                'accent-hover': 'var(--accent-hover)',
+                'selected-bg': 'var(--selected-bg)',
+                'selected-text': 'var(--selected-text)',
+                'success-color': 'var(--success-color)',
+                'warning-color': 'var(--warning-color)',
+                'error-color': 'var(--error-color)',
                 primary: {
                     50: '#eff6ff',
                     100: '#dbeafe',
@@ -34,5 +58,8 @@ export default {
             }
         },
     },
-    plugins: [],
+    plugins: [
+        scrollbarHide,
+        heroPatterns,
+    ],
 }
